@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel de Administración | Anticuchos Doña Alicia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              primary: '#B3261E',
+              primaryHover: '#8C1D18',
+              surface: '#FAF8F5',
+              card: '#FFFFFF',
+              subtle: '#F3EEE8',
+              border: '#E2D9CE',
+              text: '#1F1B18',
+              muted: '#665D56',
+              whatsapp: '#1E8E3E'
+            }
+          },
+          fontFamily: {
+            display: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="min-h-screen bg-brand-surface text-brand-text font-sans antialiased">
+
+  <!-- Barra superior -->
+  <header class="sticky top-0 z-30 bg-brand-card border-b border-brand-border">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <span class="w-9 h-9 rounded-full bg-brand-primary text-white flex items-center justify-center">
+          <span class="material-symbols-outlined text-xl" aria-hidden="true">receipt_long</span>
+        </span>
+        <div>
+          <h1 class="font-display font-bold text-base sm:text-lg leading-tight">Panel de Pedidos</h1>
+          <p class="text-xs text-brand-muted">Anticuchos Doña Alicia</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <a href="index.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-brand-border text-sm text-brand-text hover:bg-brand-subtle transition-colors">
+          <span class="material-symbols-outlined text-base" aria-hidden="true">arrow_back</span>
+          <span class="hidden sm:inline">Ver landing</span>
+        </a>
+        <div id="admin-user-bar" hidden class="flex items-center gap-3">
+          <span id="admin-user-email" class="hidden md:inline text-xs font-medium text-brand-muted"></span>
+          <button id="logout-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-brand-subtle hover:bg-brand-border text-sm font-medium transition-colors">
+            <span class="material-symbols-outlined text-base" aria-hidden="true">logout</span>
+            <span>Salir</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+
+    <!-- VISTA DE LOGIN -->
+    <section id="login-section" class="max-w-md mx-auto mt-8 bg-brand-card border border-brand-border rounded-2xl p-6 sm:p-8 shadow-sm">
+      <div class="flex flex-col gap-2 mb-6">
+        <span class="inline-flex w-11 h-11 rounded-full bg-brand-subtle text-brand-primary items-center justify-center">
+          <span class="material-symbols-outlined" aria-hidden="true">lock</span>
+        </span>
+        <h2 class="font-display font-bold text-2xl">Iniciar sesión</h2>
+        <p class="text-sm text-brand-muted">Ingresa con tu cuenta de administrador para ver y gestionar los pedidos.</p>
+      </div>
+
+      <form id="login-form" class="flex flex-col gap-4">
+        <label class="flex flex-col gap-1.5">
+          <span class="text-sm font-medium">Correo electrónico</span>
+          <input id="login-email" type="email" required autocomplete="email" placeholder="admin@ejemplo.com"
+            class="w-full rounded-lg border border-brand-border bg-white px-3.5 py-2.5 text-sm focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/20 focus:outline-none">
+        </label>
+
+        <label class="flex flex-col gap-1.5">
+          <span class="text-sm font-medium">Contraseña</span>
+          <input id="login-password" type="password" required autocomplete="current-password" placeholder="••••••••"
+            class="w-full rounded-lg border border-brand-border bg-white px-3.5 py-2.5 text-sm focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/20 focus:outline-none">
+        </label>
+
+        <div id="login-error" role="alert" hidden class="rounded-lg border border-red-300 bg-red-50 px-3.5 py-2.5 text-sm text-red-700"></div>
+
+        <button id="login-submit-btn" type="submit"
+          class="mt-2 w-full inline-flex items-center justify-center gap-2 bg-brand-primary hover:bg-brand-primaryHover text-white font-medium py-2.5 px-5 rounded-full transition-colors disabled:opacity-60">
+          <span class="material-symbols-outlined text-lg" aria-hidden="true">login</span>
+          <span id="login-submit-label">Ingresar al panel</span>
+        </button>
+      </form>
+    </section>
+
+    <!-- VISTA DEL PANEL DE PEDIDOS -->
+    <section id="dashboard-section" hidden class="flex flex-col gap-6">
+
+      <!-- Tarjetas resumen -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-brand-card border border-brand-border rounded-xl p-4">
+          <p class="text-xs font-medium text-brand-muted uppercase tracking-wide">Total pedidos</p>
+          <p id="stat-total" class="mt-1 font-display font-bold text-2xl tabular-nums">0</p>
+        </div>
+        <div class="bg-brand-card border border-brand-border rounded-xl p-4">
+          <p class="text-xs font-medium text-blue-700 uppercase tracking-wide">Nuevos</p>
+          <p id="stat-nuevo" class="mt-1 font-display font-bold text-2xl text-blue-700 tabular-nums">0</p>
+        </div>
+        <div class="bg-brand-card border border-brand-border rounded-xl p-4">
+          <p class="text-xs font-medium text-amber-700 uppercase tracking-wide">En proceso</p>
+          <p id="stat-proceso" class="mt-1 font-display font-bold text-2xl text-amber-700 tabular-nums">0</p>
+        </div>
+        <div class="bg-brand-card border border-brand-border rounded-xl p-4">
+          <p class="text-xs font-medium text-emerald-700 uppercase tracking-wide">Completados</p>
+          <p id="stat-completado" class="mt-1 font-display font-bold text-2xl text-emerald-700 tabular-nums">0</p>
+        </div>
+      </div>
+
+      <!-- Filtros y búsqueda -->
+      <div class="bg-brand-card border border-brand-border rounded-xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div id="status-filters" class="flex flex-wrap items-center gap-2" role="tablist" aria-label="Filtrar pedidos por estado">
+          <button type="button" data-status="todos" class="status-pill px-3.5 py-1.5 rounded-full text-sm font-medium bg-brand-primary text-white">Todos</button>
+          <button type="button" data-status="nuevo" class="status-pill px-3.5 py-1.5 rounded-full text-sm font-medium bg-brand-subtle text-brand-text hover:bg-brand-border">Nuevo</button>
+          <button type="button" data-status="en_proceso" class="status-pill px-3.5 py-1.5 rounded-full text-sm font-medium bg-brand-subtle text-brand-text hover:bg-brand-border">En proceso</button>
+          <button type="button" data-status="completado" class="status-pill px-3.5 py-1.5 rounded-full text-sm font-medium bg-brand-subtle text-brand-text hover:bg-brand-border">Completado</button>
+          <button type="button" data-status="cancelado" class="status-pill px-3.5 py-1.5 rounded-full text-sm font-medium bg-brand-subtle text-brand-text hover:bg-brand-border">Cancelado</button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <div class="relative flex-1 sm:w-64">
+            <span class="material-symbols-outlined text-lg text-brand-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+            <input id="search-input" type="search" placeholder="Buscar cliente, folio, teléfono..."
+              class="w-full rounded-full border border-brand-border bg-white pl-9 pr-4 py-1.5 text-sm focus:border-brand-primary focus:outline-none">
+          </div>
+          <button id="refresh-btn" type="button" title="Actualizar pedidos"
+            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-brand-border bg-white hover:bg-brand-subtle text-sm font-medium transition-colors">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">refresh</span>
+            <span class="hidden sm:inline">Actualizar</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Alerta de error -->
+      <div id="dashboard-error" role="alert" hidden class="rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-700"></div>
+
+      <!-- Lista de pedidos -->
+      <div id="orders-loading" hidden class="text-center py-12 text-brand-muted text-sm">Cargando pedidos...</div>
+
+      <div id="orders-empty" hidden class="bg-brand-card border border-brand-border rounded-xl p-10 text-center">
+        <span class="material-symbols-outlined text-4xl text-brand-muted mb-2" aria-hidden="true">inbox</span>
+        <p class="font-medium">No hay pedidos para mostrar</p>
+        <p class="text-sm text-brand-muted mt-1">Prueba cambiando el filtro de estado o el texto de búsqueda.</p>
+      </div>
+
+      <div id="orders-list" class="grid grid-cols-1 gap-4"></div>
+    </section>
+
+  </main>
+
+  <script>
+    const SUPABASE_URL = 'https://ojjjxhgttfkofhvghjng.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_LtqnyuJjqPer9JSq5y8yTw_G2BN3ATB';
+    const SESSION_STORAGE_KEY = 'alicia_admin_session';
+
+    const STATUS_META = {
+      nuevo: { label: 'Nuevo', badgeClass: 'bg-blue-100 text-blue-800 border-blue-200' },
+      en_proceso: { label: 'En proceso', badgeClass: 'bg-amber-100 text-amber-800 border-amber-200' },
+      completado: { label: 'Completado', badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-200' },
+      cancelado: { label: 'Cancelado', badgeClass: 'bg-neutral-200 text-neutral-700 border-neutral-300' }
+    };
+
+    let currentSession = null;
+    let allOrders = [];
+    let activeStatusFilter = 'todos';
+    let searchTerm = '';
+
+    const loginSection = document.getElementById('login-section');
+    const dashboardSection = document.getElementById('dashboard-section');
+    const adminUserBar = document.getElementById('admin-user-bar');
+    const adminUserEmail = document.getElementById('admin-user-email');
+
+    const loginForm = document.getElementById('login-form');
+    const loginError = document.getElementById('login-error');
+    const loginSubmitBtn = document.getElementById('login-submit-btn');
+    const loginSubmitLabel = document.getElementById('login-submit-label');
+
+    const ordersList = document.getElementById('orders-list');
+    const ordersLoading = document.getElementById('orders-loading');
+    const ordersEmpty = document.getElementById('orders-empty');
+    const dashboardError = document.getElementById('dashboard-error');
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatDate(isoString) {
+      try {
+        return new Intl.DateTimeFormat('es-PE', {
+          dateStyle: 'medium',
+          timeStyle: 'short'
+        }).format(new Date(isoString));
+      } catch {
+        return isoString;
+      }
+    }
+
+    function cleanPhoneDigits(phone) {
+      return String(phone || '').replace(/\D/g, '');
+    }
+
+    function saveSession(session) {
+      currentSession = session;
+      localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session));
+    }
+
+    function clearSession() {
+      currentSession = null;
+      localStorage.removeItem(SESSION_STORAGE_KEY);
+    }
+
+    function loadStoredSession() {
+      try {
+        const raw = localStorage.getItem(SESSION_STORAGE_KEY);
+        if (!raw) return null;
+        return JSON.parse(raw);
+      } catch {
+        return null;
+      }
+    }
+
+    async function refreshAccessToken(refreshToken) {
+      const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': SUPABASE_PUBLISHABLE_KEY
+        },
+        body: JSON.stringify({ refresh_token: refreshToken })
+      });
+      if (!res.ok) return null;
+      const data = await res.json();
+      if (!data.access_token) return null;
+      saveSession(data);
+      return data;
+    }
+
+    function showLoginView() {
+      loginSection.hidden = false;
+      dashboardSection.hidden = true;
+      adminUserBar.hidden = true;
+    }
+
+    function showDashboardView(email) {
+      loginSection.hidden = true;
+      dashboardSection.hidden = false;
+      adminUserBar.hidden = false;
+      adminUserEmail.textContent = email || '';
+    }
+
+    async function fetchWithAuth(url, options = {}) {
+      if (!currentSession?.access_token) {
+        throw new Error('UNAUTHENTICATED');
+      }
+      const makeHeaders = (token) => ({
+        'apikey': SUPABASE_PUBLISHABLE_KEY,
+        'Authorization': `Bearer ${token}`,
+        ...(options.headers || {})
+      });
+
+      let res = await fetch(url, { ...options, headers: makeHeaders(currentSession.access_token) });
+      if (res.status === 401 && currentSession.refresh_token) {
+        const refreshed = await refreshAccessToken(currentSession.refresh_token);
+        if (refreshed) {
+          res = await fetch(url, { ...options, headers: makeHeaders(refreshed.access_token) });
+        }
+      }
+      if (res.status === 401) {
+        clearSession();
+        showLoginView();
+        throw new Error('SESSION_EXPIRED');
+      }
+      return res;
+    }
+
+    async function loadOrders() {
+      dashboardError.hidden = true;
+      ordersLoading.hidden = false;
+      ordersEmpty.hidden = true;
+      ordersList.innerHTML = '';
+
+      try {
+        const res = await fetchWithAuth(
+          `${SUPABASE_URL}/rest/v1/pedidos?select=*&order=created_at.desc`
+        );
+        if (!res.ok) {
+          throw new Error(`Error ${res.status}`);
+        }
+        allOrders = await res.json();
+        updateStats();
+        renderOrders();
+      } catch (err) {
+        if (err.message !== 'SESSION_EXPIRED' && err.message !== 'UNAUTHENTICATED') {
+          dashboardError.textContent = 'No se pudieron cargar los pedidos. Intenta actualizar nuevamente.';
+          dashboardError.hidden = false;
+        }
+      } finally {
+        ordersLoading.hidden = true;
+      }
+    }
+
+    function updateStats() {
+      document.getElementById('stat-total').textContent = allOrders.length;
+      document.getElementById('stat-nuevo').textContent = allOrders.filter((o) => o.status === 'nuevo').length;
+      document.getElementById('stat-proceso').textContent = allOrders.filter((o) => o.status === 'en_proceso').length;
+      document.getElementById('stat-completado').textContent = allOrders.filter((o) => o.status === 'completado').length;
+    }
+
+    function renderOrders() {
+      const q = searchTerm.trim().toLowerCase();
+      const filtered = allOrders.filter((order) => {
+        const matchesStatus = activeStatusFilter === 'todos' || order.status === activeStatusFilter;
+        if (!matchesStatus) return false;
+        if (!q) return true;
+        return [
+          order.folio,
+          order.full_name,
+          order.phone,
+          order.client_type,
+          order.interest,
+          order.message
+        ].some((field) => String(field || '').toLowerCase().includes(q));
+      });
+
+      if (filtered.length === 0) {
+        ordersList.innerHTML = '';
+        ordersEmpty.hidden = false;
+        return;
+      }
+
+      ordersEmpty.hidden = true;
+      ordersList.innerHTML = filtered.map((order) => {
+        const meta = STATUS_META[order.status] || { label: order.status, badgeClass: 'bg-neutral-100 text-neutral-800 border-neutral-200' };
+        const phoneDigits = cleanPhoneDigits(order.phone);
+        const waReplyText = encodeURIComponent(
+          `¡Hola ${order.full_name}! Te escribimos de Anticuchos Doña Alicia respecto a tu pedido (${order.folio}): "${order.interest}".`
+        );
+        const waHref = phoneDigits ? `https://wa.me/${phoneDigits}?text=${waReplyText}` : '#';
+
+        return `
+          <article class="bg-brand-card border border-brand-border rounded-xl p-5 shadow-sm flex flex-col gap-4">
+            <div class="flex flex-wrap items-start justify-between gap-3 border-b border-brand-border pb-3">
+              <div class="flex flex-wrap items-center gap-2.5">
+                <span class="font-mono text-xs font-semibold px-2.5 py-1 rounded-md bg-brand-subtle text-brand-text">${escapeHtml(order.folio)}</span>
+                <span class="text-xs font-medium px-2.5 py-1 rounded-full border ${meta.badgeClass}">${escapeHtml(meta.label)}</span>
+                <span class="text-xs text-brand-muted">${escapeHtml(formatDate(order.created_at))}</span>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <label class="text-xs text-brand-muted" for="status-${escapeHtml(order.id)}">Estado:</label>
+                <select
+                  id="status-${escapeHtml(order.id)}"
+                  data-order-id="${escapeHtml(order.id)}"
+                  class="order-status-select rounded-lg border border-brand-border bg-white px-2.5 py-1 text-xs font-medium focus:border-brand-primary focus:outline-none"
+                >
+                  <option value="nuevo" ${order.status === 'nuevo' ? 'selected' : ''}>Nuevo</option>
+                  <option value="en_proceso" ${order.status === 'en_proceso' ? 'selected' : ''}>En proceso</option>
+                  <option value="completado" ${order.status === 'completado' ? 'selected' : ''}>Completado</option>
+                  <option value="cancelado" ${order.status === 'cancelado' ? 'selected' : ''}>Cancelado</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="flex flex-col gap-1.5">
+                <p class="text-xs font-semibold uppercase tracking-wide text-brand-muted">Datos del cliente</p>
+                <p class="font-display font-bold text-base">${escapeHtml(order.full_name)}</p>
+                <p class="text-sm text-brand-text flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-base text-brand-muted" aria-hidden="true">call</span>
+                  <span>${escapeHtml(order.phone)}</span>
+                </p>
+                <p class="text-sm text-brand-text flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-base text-brand-muted" aria-hidden="true">badge</span>
+                  <span>${escapeHtml(order.client_type)}</span>
+                </p>
+              </div>
+
+              <div class="flex flex-col gap-1.5">
+                <p class="text-xs font-semibold uppercase tracking-wide text-brand-muted">Detalle del pedido</p>
+                <p class="font-medium text-sm text-brand-primary">${escapeHtml(order.interest)}</p>
+                <p class="text-sm text-brand-muted whitespace-pre-line">${order.message ? escapeHtml(order.message) : 'Sin mensaje adicional.'}</p>
+              </div>
+            </div>
+
+            ${phoneDigits ? `
+              <div class="pt-2 border-t border-brand-border flex flex-wrap items-center justify-end gap-2">
+                <a href="${waHref}" target="_blank" rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-brand-whatsapp text-white text-xs font-medium hover:opacity-90 transition-opacity">
+                  <span class="material-symbols-outlined text-base" aria-hidden="true">chat</span>
+                  <span>Contactar cliente por WhatsApp</span>
+                </a>
+              </div>
+            ` : ''}
+          </article>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.order-status-select').forEach((select) => {
+        select.addEventListener('change', async (e) => {
+          const orderId = e.target.getAttribute('data-order-id');
+          const newStatus = e.target.value;
+          await updateOrderStatus(orderId, newStatus, e.target);
+        });
+      });
+    }
+
+    async function updateOrderStatus(orderId, newStatus, selectEl) {
+      selectEl.disabled = true;
+      dashboardError.hidden = true;
+      try {
+        const res = await fetchWithAuth(
+          `${SUPABASE_URL}/rest/v1/pedidos?id=eq.${encodeURIComponent(orderId)}`,
+          {
+            method: 'PATCH',
+            headers: {
+              'Content-Type': 'application/json',
+              'Prefer': 'return=minimal'
+            },
+            body: JSON.stringify({ status: newStatus })
+          }
+        );
+        if (!res.ok) throw new Error(`Error ${res.status}`);
+        const target = allOrders.find((o) => o.id === orderId);
+        if (target) target.status = newStatus;
+        updateStats();
+        renderOrders();
+      } catch (err) {
+        if (err.message !== 'SESSION_EXPIRED' && err.message !== 'UNAUTHENTICATED') {
+          dashboardError.textContent = 'No se pudo actualizar el estado del pedido.';
+          dashboardError.hidden = false;
+        }
+      } finally {
+        selectEl.disabled = false;
+      }
+    }
+
+    // Login handler
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      loginError.hidden = true;
+
+      const email = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-password').value;
+
+      loginSubmitBtn.disabled = true;
+      loginSubmitLabel.textContent = 'Verificando...';
+
+      try {
+        const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': SUPABASE_PUBLISHABLE_KEY
+          },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.access_token) {
+          throw new Error(data.error_description || data.msg || 'Credenciales incorrectas.');
+        }
+        saveSession(data);
+        showDashboardView(data.user?.email || email);
+        await loadOrders();
+      } catch (err) {
+        loginError.textContent = err.message || 'No se pudo iniciar sesión.';
+        loginError.hidden = false;
+      } finally {
+        loginSubmitBtn.disabled = false;
+        loginSubmitLabel.textContent = 'Ingresar al panel';
+      }
+    });
+
+    // Logout handler
+    document.getElementById('logout-btn').addEventListener('click', async () => {
+      if (currentSession?.access_token) {
+        fetch(`${SUPABASE_URL}/auth/v1/logout`, {
+          method: 'POST',
+          headers: {
+            'apikey': SUPABASE_PUBLISHABLE_KEY,
+            'Authorization': `Bearer ${currentSession.access_token}`
+          }
+        }).catch(() => {});
+      }
+      clearSession();
+      allOrders = [];
+      showLoginView();
+    });
+
+    // Filtros de estado
+    document.querySelectorAll('.status-pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeStatusFilter = btn.getAttribute('data-status');
+        document.querySelectorAll('.status-pill').forEach((b) => {
+          const isActive = b === btn;
+          b.className = isActive
+            ? 'status-pill px-3.5 py-1.5 rounded-full text-sm font-medium bg-brand-primary text-white'
+            : 'status-pill px-3.5 py-1.5 rounded-full text-sm font-medium bg-brand-subtle text-brand-text hover:bg-brand-border';
+        });
+        renderOrders();
+      });
+    });
+
+    // Búsqueda y recarga
+    document.getElementById('search-input').addEventListener('input', (e) => {
+      searchTerm = e.target.value;
+      renderOrders();
+    });
+
+    document.getElementById('refresh-btn').addEventListener('click', loadOrders);
+
+    // Inicialización de sesión
+    (async () => {
+      const stored = loadStoredSession();
+      if (stored?.access_token) {
+        currentSession = stored;
+        showDashboardView(stored.user?.email);
+        await loadOrders();
+      } else {
+        showLoginView();
+      }
+    })();
+  </script>
+</body>
+</html>

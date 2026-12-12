@@ -893,10 +893,10 @@
                 Gracias por escribirnos. Hemos registrado tus datos para darte seguimiento inmediato.
               </p>
               <div class="flex flex-wrap items-center gap-gutter-sm">
-                <a id="confirmation-wa-link" href="https://wa.me/525500000000" target="_blank" rel="noopener noreferrer"
+                <a id="confirmation-wa-link" href="https://wa.me/51995921377" target="_blank" rel="noopener noreferrer"
                   class="inline-flex items-center gap-gutter-xs bg-whatsapp text-on-whatsapp px-gutter-lg py-gutter-sm rounded-full font-label text-label-lg">
                   <span class="material-symbols-outlined" aria-hidden="true">chat</span>
-                  <span>Enviar copia por WhatsApp</span>
+                  <span>Enviar pedido por WhatsApp</span>
                 </a>
                 <button type="button" onclick="resetLeadForm()"
                   class="inline-flex items-center gap-gutter-xs bg-light-surface-container-lowest text-light-on-surface px-gutter-lg py-gutter-sm rounded-full font-label text-label-lg border border-light-outline-variant">
@@ -1058,7 +1058,7 @@
             emprendimiento.
           </p>
           <div class="flex flex-wrap items-center justify-center gap-gutter-md">
-            <a href="https://wa.me/525500000000?text=Hola%2C%20quiero%20consultar%20sobre%20sus%20productos%20y%20combos"
+            <a href="https://wa.me/51995921377?text=Hola%2C%20quiero%20consultar%20sobre%20sus%20productos%20y%20combos"
               target="_blank" rel="noopener noreferrer" onclick="trackConversion(&#39;final_cta_whatsapp&#39;)"
               class="inline-flex items-center justify-center gap-gutter-sm bg-whatsapp text-on-whatsapp px-gutter-xl py-gutter-md rounded-full font-label text-label-lg shadow-sm hover:opacity-95 transition-opacity duration-state-change">
               <span class="material-symbols-outlined" aria-hidden="true">chat</span>
@@ -1104,7 +1104,7 @@
             </li>
             <li class="flex items-center gap-gutter-xs">
               <span class="material-symbols-outlined text-base" aria-hidden="true">chat</span>
-              <a href="https://wa.me/525500000000" target="_blank" rel="noopener noreferrer"
+              <a href="https://wa.me/51995921377" target="_blank" rel="noopener noreferrer"
                 class="underline hover:opacity-80">WhatsApp directo</a>
             </li>
           </ul>
@@ -1142,14 +1142,14 @@
       <div
         class="max-w-7xl mx-auto px-page-margin mt-gutter-xl pt-gutter-lg border-t border-light-outline flex flex-col sm:flex-row items-center justify-between gap-gutter-sm text-body-sm opacity-80">
         <span>© 2026 Anticuchos Doña Alicia (Plantilla editable). Todos los derechos reservados.</span>
-        <span>Diseño orientado a conversión y captación de leads.</span>
+        <span>Diseño orientado a conversión y captación de leads. · <a href="admin.html" class="underline hover:opacity-100">Panel de pedidos</a></span>
       </div>
     </footer>
 
   </div>
 
   <!-- BOTÓN FLOTANTE DE WHATSAPP -->
-  <a href="https://wa.me/525500000000?text=Hola%2C%20quisiera%20informaci%C3%B3n%20sobre%20sus%20productos"
+  <a href="https://wa.me/51995921377?text=Hola%2C%20quisiera%20informaci%C3%B3n%20sobre%20sus%20productos"
     target="_blank" rel="noopener noreferrer" aria-label="Consultar por WhatsApp"
     onclick="trackConversion(&#39;floating_whatsapp_click&#39;)"
     class="fixed bottom-6 right-6 z-50 inline-flex items-center gap-gutter-sm bg-whatsapp text-on-whatsapp px-gutter-lg py-gutter-md rounded-full shadow-lg hover:scale-105 transition-transform duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
@@ -1253,10 +1253,6 @@
             client_type: leadPayload.clientType,
             interest: leadPayload.interest,
             message: leadPayload.message,
-            created_at: leadPayload.createdAt
-          })
-        });
-
         if (!response.ok) {
           const errorText = await response.text().catch(() => '');
           throw new Error(`Supabase error (${response.status}): ${errorText}`);
@@ -1399,10 +1395,21 @@
             document.getElementById('confirmation-summary').textContent =
               `Gracias, ${payload.fullName}. Registramos tu solicitud (${res.leadId}) para "${payload.interest}" como ${payload.clientType}. Te contactaremos pronto al ${payload.phone}.`;
 
-            const waText = encodeURIComponent(
-              `Hola, soy ${payload.fullName} (${payload.clientType}). Folio: ${res.leadId}. Me interesa: ${payload.interest}. ${payload.message}`
-            );
-            document.getElementById('confirmation-wa-link').href = `https://wa.me/525500000000?text=${waText}`;
+            const waLines = [
+              '¡Hola! Acabo de registrar mi pedido en Anticuchos Doña Alicia 🙌',
+              '',
+              `📋 *Folio:* ${res.leadId}`,
+              `👤 *Nombre:* ${payload.fullName}`,
+              `📞 *Teléfono:* ${payload.phone}`,
+              `🏷️ *Tipo de cliente:* ${payload.clientType}`,
+              `🍽️ *Pedido / Interés:* ${payload.interest}`
+            ];
+            if (payload.message) {
+              waLines.push(`📝 *Detalle adicional:* ${payload.message}`);
+            }
+            waLines.push('', '¡Quedo atento(a) a su confirmación! 😊');
+            const waText = encodeURIComponent(waLines.join('\n'));
+            document.getElementById('confirmation-wa-link').href = `https://wa.me/51995921377?text=${waText}`;
 
             leadForm.hidden = true;
             confirmationBox.hidden = false;
