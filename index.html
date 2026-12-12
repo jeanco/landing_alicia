@@ -869,20 +869,16 @@
                   class="w-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-2 focus:ring-light-primary focus:outline-none"></textarea>
               </label>
 
-              <button type="submit"
-                class="w-full inline-flex items-center justify-center gap-gutter-sm bg-light-primary text-light-on-primary hover:bg-light-primary-container px-gutter-xl py-gutter-md rounded-full font-body transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
-                <div id="lead-submit-error" role="alert" hidden
-                  class="rounded-md border border-light-error bg-light-surface-container-low px-gutter-md py-gutter-sm text-body-sm text-light-error">
-                  No pudimos registrar tu pedido en este momento. Por favor intenta de nuevo en unos segundos.
-                </div>
+              <div id="lead-submit-error" role="alert" hidden
+                class="rounded-md border border-light-error bg-light-surface-container-low px-gutter-md py-gutter-sm text-body-sm text-light-error">
+                No pudimos registrar tu pedido en este momento. Por favor intenta de nuevo en unos segundos.
+              </div>
 
-                <button id="lead-submit-btn" type="submit"
-                  class="w-full inline-flex items-center justify-center gap-gutter-sm bg-light-primary text-light-on-primary hover:bg-light-primary-container px-gutter-xl py-gutter-md rounded-full font-body transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary disabled:opacity-60 disabled:cursor-not-allowed">
-                  <span class="material-symbols-outlined" aria-hidden="true">send</span>
-                  <span data-design-text-token="label-lg" class="text-label-lg">Quiero recibir información</span>
-                  <span id="lead-submit-label" data-design-text-token="label-lg" class="text-label-lg">Quiero recibir
-                    información</span>
-                </button>
+              <button id="lead-submit-btn" type="submit"
+                class="w-full inline-flex items-center justify-center gap-gutter-sm bg-light-primary text-light-on-primary hover:bg-light-primary-container px-gutter-xl py-gutter-md rounded-full font-body transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary disabled:opacity-60 disabled:cursor-not-allowed">
+                <span class="material-symbols-outlined" aria-hidden="true">send</span>
+                <span id="lead-submit-label" data-design-text-token="label-lg" class="text-label-lg">Realizar el pedido</span>
+              </button>
             </form>
 
             <!-- Confirmación visual post-envío -->
@@ -1242,9 +1238,6 @@
       }
 
       async function submitLeadToCRM(leadPayload) {
-        // Punto de extensión para conectar con Webhook, CRM (HubSpot/Pipedrive) o API propia:
-        // await fetch('/api/leads', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(leadPayload) });
-        return { ok: true, leadId: 'LEAD-' + Math.floor(1000 + Math.random() * 9000) };
         const folio = generateOrderFolio();
         const response = await fetch(`${SUPABASE_URL}/rest/v1/pedidos`, {
           method: 'POST',
@@ -1390,7 +1383,6 @@
         const payload = {
           fullName: nameInput.value.trim(),
           phone: phoneInput.value.trim(),
-          ...[truncated for diff preview]
           clientType: segmentInput.value,
           interest: interestInput.value.trim() || 'Consulta general',
           message: messageInput.value.trim(),
@@ -1420,7 +1412,7 @@
           submitError.hidden = false;
         } finally {
           submitBtn.disabled = false;
-          submitLabel.textContent = 'Quiero recibir información';
+          submitLabel.textContent = 'Realizar el pedido';
         }
       });
 
